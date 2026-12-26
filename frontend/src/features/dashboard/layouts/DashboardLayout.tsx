@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { ThemeToggle } from '../../../components/ui/ThemeToggle'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { getAuthErrorMessage } from '../../auth/services/authService'
 
@@ -31,6 +32,15 @@ export function DashboardLayout() {
             TicketFlow
           </Link>
           <div className="flex items-center gap-4">
+            {user?.role === 'admin' && (
+              <Link
+                className="rounded-lg border border-border px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-background"
+                to="/admin/agents"
+              >
+                Manage agents
+              </Link>
+            )}
+            <ThemeToggle />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-foreground">{user?.name}</p>
               <p className="text-xs text-muted">{user?.email}</p>

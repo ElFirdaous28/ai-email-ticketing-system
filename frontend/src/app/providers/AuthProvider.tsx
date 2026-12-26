@@ -6,7 +6,7 @@ import {
   getAuthErrorMessage,
   isUnauthorized,
 } from '../../features/auth/services/authService'
-import type { AuthUser, Credentials, Registration } from '../../features/auth/types/auth.types'
+import type { AuthUser, Credentials } from '../../features/auth/types/auth.types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -59,18 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null)
   }
 
-  async function register(details: Registration): Promise<void> {
-    setUser(await authService.register(details))
-    setAuthError(null)
-  }
-
   async function logout(): Promise<void> {
     await authService.logout()
     setUser(null)
   }
 
   const value = useMemo(
-    () => ({ user, isLoading, authError, login, register, logout, refreshUser }),
+    () => ({ user, isLoading, authError, login, logout, refreshUser }),
     [user, isLoading, authError],
   )
 

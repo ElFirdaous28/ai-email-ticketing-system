@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../layouts/AuthLayout'
 import { FormAlert, FormField, SubmitButton } from '../components/AuthFormComponents'
 import { getAuthErrorMessage, getAuthValidationErrors } from '../services/authService'
@@ -41,7 +41,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      footer={<>New to TicketFlow? <Link className="font-semibold text-primary hover:text-secondary" to="/register">Create an account</Link></>}
+      footer={<>Need an account? Contact your administrator.</>}
       subtitle="Sign in to pick up where your team left off."
       title="Welcome back"
     >

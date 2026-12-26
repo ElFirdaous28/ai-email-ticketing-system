@@ -41,6 +41,12 @@ php artisan boost:install
 
 Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
+## Authentication and roles
+
+Public registration is disabled. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` of at least 12 characters in the ignored `.env` file. Then run `php artisan config:clear` and `php artisan db:seed` to create the initial administrator. The seeder never uses a default password and is safe to rerun for an existing admin account.
+
+Administrators can create agent accounts through `POST /api/agents`. Agents can access only tickets assigned to their account and may update ticket status and suggested replies. Administrators can access and reassign all tickets.
+
 ## Contributing
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).

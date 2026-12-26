@@ -7,6 +7,24 @@
     <meta name="theme-color" content="#32145A" />
     <meta name="description" content="Sign in to your TicketFlow support workspace." />
     <title>TicketFlow | Support workspace</title>
+
+    <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = theme === "dark" || (!theme && prefersDark);
+      const root = document.documentElement;
+
+      if (isDark) {
+        root.classList.add("dark");
+        root.style.backgroundColor = "#181A1E";
+      } else {
+        root.classList.remove("dark");
+        root.style.backgroundColor = "#FFFFFF";
+      }
+    })();
+  </script>
+  
   </head>
   <body>
     <div id="root"></div>

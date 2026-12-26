@@ -4,12 +4,14 @@ export function FormField({
   type = 'text',
   autoComplete,
   error,
+  minLength,
 }: {
   label: string
   name: string
   type?: string
   autoComplete: string
   error?: string
+  minLength?: number
 }) {
   return (
     <div>
@@ -21,6 +23,7 @@ export function FormField({
         autoComplete={autoComplete}
         className={`w-full rounded-lg border bg-surface px-3.5 py-3 text-sm text-foreground outline-none transition placeholder:text-muted/70 focus:border-secondary focus:ring-4 focus:ring-secondary/10 ${error ? 'border-error' : 'border-border'}`}
         id={name}
+        minLength={minLength}
         name={name}
         required
         type={type}

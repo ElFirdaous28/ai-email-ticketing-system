@@ -41,4 +41,9 @@ class Ticket extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->user();
+    }
 }

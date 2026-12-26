@@ -5,7 +5,6 @@ import type {
   AuthResponse,
   AuthUser,
   Credentials,
-  Registration,
 } from '../types/auth.types'
 
 export const authService = {
@@ -17,12 +16,6 @@ export const authService = {
   async login(credentials: Credentials): Promise<AuthUser> {
     await initializeCsrfCookie()
     const response = await api.post<AuthResponse>('/login', credentials)
-    return response.data.user
-  },
-
-  async register(details: Registration): Promise<AuthUser> {
-    await initializeCsrfCookie()
-    const response = await api.post<AuthResponse>('/register', details)
     return response.data.user
   },
 
