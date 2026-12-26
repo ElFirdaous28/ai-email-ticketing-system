@@ -37,7 +37,13 @@ return new class extends Migration
 
             $table->enum('status', ['open', 'in_progress', 'resolved'])
                 ->default('open');
-                
+
+            $table->foreignId('email_id')
+                ->nullable()
+                ->unique()
+                ->constrained('emails')
+                ->nullOnDelete();
+
             $table->timestamps();
 
             $table->index(['user_id', 'status']);
