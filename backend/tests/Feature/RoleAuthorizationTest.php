@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class RoleAuthorizationTest extends TestCase
@@ -31,6 +32,16 @@ class RoleAuthorizationTest extends TestCase
         $this->actingAs($agent)
             ->postJson('/api/agents', [])
             ->assertForbidden();
+
+        $otherAgent = User::factory()->create(['role' => UserRole::AGENT]);
+
+        $this->actingAs($agent)
+            ->patchJson("/api/agents/{$otherAgent->id}", ['name' => 'Changed'])
+            ->assertForbidden();
+
+        $this->actingAs($agent)
+            ->deleteJson("/api/agents/{$otherAgent->id}")
+            ->assertForbidden();
     }
 
     public function test_admin_can_create_an_agent_but_cannot_assign_admin_role(): void
@@ -48,6 +59,74 @@ class RoleAuthorizationTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('agent.role', 'agent')
             ->assertJsonMissingPath('agent.password');
+    }
+
+    public function test_admin_can_update_an_agent_without_promoting_them(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+        $agent = User::factory()->create(['role' => UserRole::AGENT]);
+
+        $this->actingAs($admin)
+            ->patchJson("/api/agents/{$agent->id}", [
+                'name' => 'Updated Agent',
+                'email' => 'updated-agent@example.com',
+                'password' => 'updated-secure-password',
+                'password_confirmation' => 'updated-secure-password',
+                'role' => 'admin',
+            ])
+            ->assertOk()
+            ->assertJsonPath('agent.name', 'Updated Agent')
+            ->assertJsonPath('agent.email', 'updated-agent@example.com')
+            ->assertJsonPath('agent.role', 'agent')
+            ->assertJsonMissingPath('agent.password');
+
+        $this->assertSame(UserRole::AGENT, $agent->refresh()->role);
+        $this->assertTrue(Hash::check('updated-secure-password', $agent->password));
+    }
+
+    public function test_admin_cannot_update_or_delete_admin_accounts_as_agents(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+
+        $this->actingAs($admin)
+            ->patchJson("/api/agents/{$admin->id}", ['name' => 'Changed'])
+            ->assertNotFound();
+
+        $this->actingAs($admin)
+            ->deleteJson("/api/agents/{$admin->id}")
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+            'role' => UserRole::ADMIN->value,
+        ]);
+    }
+
+    public function test_admin_can_delete_an_agent_without_assigned_tickets(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+        $agent = User::factory()->create(['role' => UserRole::AGENT]);
+
+        $this->actingAs($admin)
+            ->deleteJson("/api/agents/{$agent->id}")
+            ->assertNoContent();
+
+        $this->assertDatabaseMissing('users', ['id' => $agent->id]);
+    }
+
+    public function test_admin_cannot_delete_an_agent_with_assigned_tickets(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::ADMIN]);
+        $agent = User::factory()->create(['role' => UserRole::AGENT]);
+        $ticket = $this->createTicket($agent);
+
+        $this->actingAs($admin)
+            ->deleteJson("/api/agents/{$agent->id}")
+            ->assertConflict()
+            ->assertJsonPath('message', 'Reassign all tickets before deleting this agent.');
+
+        $this->assertDatabaseHas('users', ['id' => $agent->id]);
+        $this->assertDatabaseHas('tickets', ['id' => $ticket->id, 'user_id' => $agent->id]);
     }
 
     public function test_agents_only_list_and_view_tickets_assigned_to_them(): void

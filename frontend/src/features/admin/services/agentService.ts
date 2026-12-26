@@ -10,6 +10,13 @@ export interface NewAgent {
   password_confirmation: string
 }
 
+export interface UpdatedAgent {
+  name: string
+  email: string
+  password?: string
+  password_confirmation?: string
+}
+
 export const agentService = {
   async list(): Promise<Agent[]> {
     const response = await api.get<{ data: Agent[] }>('/agents')
@@ -19,5 +26,14 @@ export const agentService = {
   async create(agent: NewAgent): Promise<Agent> {
     const response = await api.post<{ agent: Agent }>('/agents', agent)
     return response.data.agent
+  },
+
+  async update(id: number, agent: UpdatedAgent): Promise<Agent> {
+    const response = await api.patch<{ agent: Agent }>(`/agents/${id}`, agent)
+    return response.data.agent
+  },
+
+  async delete(id: number): Promise<void> {
+    await api.delete(`/agents/${id}`)
   },
 }

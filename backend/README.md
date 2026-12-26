@@ -47,6 +47,10 @@ Public registration is disabled. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and a unique `
 
 Administrators can create agent accounts through `POST /api/agents`. Agents can access only tickets assigned to their account and may update ticket status and suggested replies. Administrators can access and reassign all tickets.
 
+## Testing
+
+The test suite uses PostgreSQL and connects to a dedicated `ai_email_ticketing_test` database. Set the PostgreSQL connection details in `.env` and create this test database before running `php artisan test` from `backend`; the tests refresh its schema, so do not point it at your application database.
+
 ## Contributing
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).

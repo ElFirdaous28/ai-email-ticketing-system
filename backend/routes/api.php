@@ -20,7 +20,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     });
 
     Route::middleware('role:admin')->group(function (): void {
-        Route::get('/agents', [AgentController::class, 'index']);
-        Route::post('/agents', [AgentController::class, 'store']);
+        Route::apiResource('agents', AgentController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
     });
 });

@@ -6,6 +6,9 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AgentController extends Controller
 {
@@ -36,5 +39,48 @@ class AgentController extends Controller
             'message' => 'Agent account created successfully.',
             'agent' => $agent,
         ], 201);
+    }
+
+    public function update(Request $request, User $agent): JsonResponse
+    {
+        abort_unless($agent->role === UserRole::AGENT, 404);
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => [
+                'sometimes',
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($agent->id),
+            ],
+            'password' => ['sometimes', 'required', 'string', 'min:12', 'confirmed'],
+        ]);
+
+        $agent->update($validated);
+
+        return response()->json([
+            'agent' => $agent->refresh(),
+        ]);
+    }
+
+    public function destroy(User $agent): Response
+    {
+        DB::transaction(function () use ($agent): void {
+            $agent = User::query()
+                ->whereKey($agent->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless($agent->role === UserRole::AGENT, 404);
+            abort_if(
+                $agent->tickets()->exists(),
+                409,
+                'Reassign all tickets before deleting this agent.',
+            );
+
+            $agent->delete();
+        });
+
+        return response()->noContent();
     }
 }

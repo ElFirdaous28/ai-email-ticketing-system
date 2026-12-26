@@ -9,6 +9,7 @@ use App\Models\Ticket;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class TicketController extends Controller
@@ -127,7 +128,7 @@ class TicketController extends Controller
         ]);
     }
 
-    public function destroy(Ticket $ticket): JsonResponse
+    public function destroy(Ticket $ticket): Response
     {
         $this->authorize('delete', $ticket);
         $ticket->delete();
