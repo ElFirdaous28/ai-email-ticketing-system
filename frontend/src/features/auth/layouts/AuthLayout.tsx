@@ -15,8 +15,8 @@ export function AuthLayout({
   return (
     <main className="flex min-h-screen bg-background">
       <aside className="relative hidden w-[46%] overflow-hidden bg-primary px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-32 -top-28 size-[28rem] rounded-full border border-white/10" />
-        <div className="absolute -bottom-44 -left-28 size-[34rem] rounded-full border border-white/10" />
+        <div className="absolute -right-32 -top-28 size-112 rounded-full border border-white/10" />
+        <div className="absolute -bottom-44 -left-28 size-136 rounded-full border border-white/10" />
         <Link className="relative flex items-center gap-3 font-bold tracking-tight" to="/login">
           <span className="grid size-10 place-items-center rounded-xl bg-white/15 text-lg">T</span>
           <span className="text-lg">TicketFlow</span>

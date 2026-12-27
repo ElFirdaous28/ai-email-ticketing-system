@@ -140,7 +140,9 @@ class RoleAuthorizationTest extends TestCase
             ->getJson('/api/tickets')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $assignedTicket->id);
+            ->assertJsonPath('data.0.id', $assignedTicket->id)
+            ->assertJsonPath('current_page', 1)
+            ->assertJsonPath('last_page', 1);
 
         $this->actingAs($agent)
             ->getJson("/api/tickets/{$otherTicket->id}")

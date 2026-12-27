@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# TicketFlow frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The frontend is a React, TypeScript, and Vite application for the TicketFlow support workspace.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From this directory, install dependencies and start the development server:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The API origin defaults to `http://localhost:8000`. Set `VITE_API_URL` in the frontend environment when the Laravel API uses a different origin. Check the Laravel backend `.env.example` for the `FRONTEND_URL` used to return from Gmail OAuth.
+
+Useful checks:
+
+```sh
+npm run build
+npm run lint
+```
+
+## Application structure
+
+- `src/app` contains providers and route configuration.
+- `src/components/layout` contains the shared authenticated workspace shell.
+- `src/features/tickets` contains the shared ticket list and details experience for both roles.
+- `src/features/dashboard` summarizes tickets visible to the signed-in user.
+- `src/features/gmail` contains the admin Gmail connection settings.
+- `src/features/admin` contains agent account management.
+
+The same ticket pages and types are used by admins and agents. The API scopes agent ticket results to their assignments; the frontend only hides role-specific actions for usability. Laravel policies and endpoint validation remain authoritative for access control.

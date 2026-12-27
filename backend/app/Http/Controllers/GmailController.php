@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GmailConnection;
 use Google\Client;
 use Google\Service\Gmail;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -12,6 +13,14 @@ use Throwable;
 
 class GmailController extends Controller
 {
+    private function settingsRedirect(string $status): RedirectResponse
+    {
+        $settingsUrl = rtrim((string) config('app.frontend_url'), '/')
+            . '/admin/gmail?gmail=' . urlencode($status);
+
+        return redirect()->away($settingsUrl);
+    }
+
     private function googleClient(): Client
     {
         $client = new Client();
@@ -52,20 +61,16 @@ class GmailController extends Controller
             !is_string($receivedState) ||
             !hash_equals($expectedState, $receivedState)
         ) {
-            return response()->json([
-                'message' => 'Invalid OAuth state. Please try again.',
-            ], 403);
+            return $this->settingsRedirect('error');
         }
 
         if ($request->filled('error')) {
-            return response()->json([
-                'message' => 'Gmail authorization was denied.',
-            ], 403);
+            return $this->settingsRedirect('denied');
         }
 
-        $request->validate([
-            'code' => ['required', 'string'],
-        ]);
+        if (!is_string($request->query('code')) || $request->query('code') === '') {
+            return $this->settingsRedirect('error');
+        }
 
         try {
             $client = $this->googleClient();
@@ -79,9 +84,7 @@ class GmailController extends Controller
                     'error' => $token['error'],
                 ]);
 
-                return response()->json([
-                    'message' => 'Unable to obtain Google access token.',
-                ], 400);
+                return $this->settingsRedirect('error');
             }
 
             $client->setAccessToken($token);
@@ -104,11 +107,7 @@ class GmailController extends Controller
             }
 
             if (empty($token['refresh_token'])) {
-                return response()->json([
-                    'message' => 'Google did not provide a refresh token. '
-                        . 'Please revoke the previous app authorization '
-                        . 'and reconnect.',
-                ], 422);
+                return $this->settingsRedirect('reconnect_required');
             }
 
             DB::transaction(function () use (
@@ -127,18 +126,13 @@ class GmailController extends Controller
                 $connection->save();
             });
 
-            return response()->json([
-                'message' => 'Gmail connected successfully.',
-                'email' => $profile->getEmailAddress(),
-            ]);
+            return $this->settingsRedirect('connected');
         } catch (Throwable $exception) {
             Log::error('Gmail OAuth callback failed.', [
                 'message' => $exception->getMessage(),
             ]);
 
-            return response()->json([
-                'message' => 'Something went wrong while connecting Gmail.',
-            ], 500);
+            return $this->settingsRedirect('error');
         }
     }
 

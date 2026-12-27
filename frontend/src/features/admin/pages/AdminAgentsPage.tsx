@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { FormAlert, FormField, SubmitButton } from '../../auth/components/AuthFormComponents'
 import { getAuthErrorMessage, getAuthValidationErrors } from '../../auth/services/authService'
+import { PageHeader } from '../../../components/layout/PageHeader'
 import { agentService } from '../services/agentService'
 import type { Agent } from '../services/agentService'
 
@@ -112,9 +113,11 @@ export function AdminAgentsPage() {
   return (
     <section className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <div className="rounded-2xl border border-border bg-surface p-7 shadow-xl shadow-primary/5">
-        <p className="text-sm font-semibold text-secondary">ADMINISTRATION</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Manage agents</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">Create an agent account for a team member.</p>
+        <PageHeader
+          description="Create an agent account for a team member."
+          eyebrow="Administration"
+          title="Manage agents"
+        />
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <FormAlert message={message} />
           {success && <p className="text-sm font-medium text-success" role="status">{success}</p>}
